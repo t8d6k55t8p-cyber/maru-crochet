@@ -1,0 +1,293 @@
+
+
+<!DOCTYPE html>
+
+<html lang="ja">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<meta name="theme-color" content="#F4EBDD">
+
+<title>まるクロッシェ</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{margin:0;background:#F4EBDD;color:#6F5B49;
+
+font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",sans-serif}
+
+header{padding:28px 20px 16px}
+
+h1{font-size:25px;margin:4px 0}
+
+p{line-height:1.7}
+
+main{padding:0 16px 100px;max-width:600px;margin:auto}
+
+.card{background:#fffaf2;border-radius:20px;padding:18px;margin:12px 0;
+
+box-shadow:0 3px 12px #8c745d12}
+
+.mascot{text-align:center;background:#EADFCB;padding:22px;border-radius:22px}
+
+.bear{font-size:58px}
+
+button{border:0;border-radius:14px;padding:13px 16px;
+
+background:#A5AD91;color:white;font-size:15px;font-weight:600}
+
+button:active{opacity:.7}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.tile{background:#fffaf2;color:#806b55;min-height:95px;
+
+border-radius:17px;padding:15px;text-align:left}
+
+.tile span{display:block;font-size:25px;margin-bottom:8px}
+
+input,textarea{width:100%;padding:13px;border:1px solid #e5d9c9;
+
+border-radius:12px;background:#fff;font-size:16px;margin:7px 0;color:#6F5B49}
+
+nav{position:fixed;bottom:0;left:0;right:0;background:#fffaf2;
+
+display:flex;justify-content:space-around;padding:10px 2px calc(10px + env(safe-area-inset-bottom));
+
+box-shadow:0 -3px 14px #8c745d18}
+
+nav button{background:transparent;color:#8C745D;padding:7px 4px;font-size:12px}
+
+nav button.active{color:#B17C75}
+
+.hidden{display:none}
+
+.small{font-size:13px;color:#9A8876}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+  <div class="small">Maru Crochet</div>
+
+  <h1>こんにちは 🧸</h1>
+
+  <div class="small">今日も自分のペースで、手しごとを楽しもうね。</div>
+
+</header>
+
+<main>
+
+  <section id="home">
+
+    <div class="mascot">
+
+      <div class="bear">🧸</div>
+
+      <strong>まるちゃん</strong>
+
+      <p>おかえり〜！今日は何を作ろうか？🌷</p>
+
+    </div>
+
+    <div class="card">
+
+      <strong>🧶 前回のつづき</strong>
+
+      <p>作りかけの作品を開いて、続きを楽しもう。</p>
+
+      <button onclick="show('works')">作品ノートを見る</button>
+
+    </div>
+
+    <h3>小さなおへや</h3>
+
+    <div class="grid">
+
+      <button class="tile" onclick="show('works')"><span>📔</span>作品ノート</button>
+
+      <button class="tile" onclick="show('recipes')"><span>📖</span>レシピ図書館</button>
+
+      <button class="tile" onclick="show('yarn')"><span>🧶</span>毛糸のおへや</button>
+
+      <button class="tile" onclick="show('counter')"><span>🔢</span>段数カウンター</button>
+
+      <button class="tile" onclick="show('atelier')"><span>🪡</span>ちいさなお仕立て屋さん</button>
+
+      <button class="tile" onclick="show('sylvanian')"><span>🐰</span>シルバニアクローゼット</button>
+
+      <button class="tile" onclick="show('guide')"><span>🌷</span>はじめての編み物ガイド</button>
+
+      <button class="tile" onclick="show('consult')"><span>🐻</span>まるちゃんに相談</button>
+
+    </div>
+
+  </section>
+
+  <section id="works" class="hidden">
+
+    <h2>📔 作品ノート</h2>
+
+    <div class="card">
+
+      <strong>新しい作品を記録する</strong>
+
+      <input id="workName" placeholder="作品の名前">
+
+      <textarea id="workMemo" placeholder="材料や進み具合などのメモ"></textarea>
+
+      <button onclick="addWork()">作品を保存する</button>
+
+    </div>
+
+    <div id="workList"></div>
+
+  </section>
+
+  <section id="recipes" class="hidden">
+
+    <h2>📖 レシピ図書館</h2>
+
+    <div class="card">お気に入りのレシピや、作ってみたい作品を集めるおへやだよ。</div>
+
+  </section>
+
+  <section id="yarn" class="hidden">
+
+    <h2>🧶 毛糸のおへや</h2>
+
+    <div class="card">毛糸や布、ボタンなどの材料を整理するおへやだよ。</div>
+
+  </section>
+
+  <section id="counter" class="hidden">
+
+    <h2>🔢 段数カウンター</h2>
+
+    <div class="card" style="text-align:center">
+
+      <div class="small">現在の段数</div>
+
+      <div id="count" style="font-size:64px;margin:15px">0</div>
+
+      <button onclick="changeCount(1)">＋ 1段</button>
+
+      <button onclick="changeCount(-1)" style="background:#DDBBB5">− 1段</button>
+
+      <p><button onclick="resetCount()" style="background:#A5AD91">リセット</button></p>
+
+    </div>
+
+  </section>
+
+  <section id="atelier" class="hidden"><h2>🪡 ちいさなお仕立て屋さん</h2><div class="card">小さなお洋服や布小物の制作記録を作ろうね。</div></section>
+
+  <section id="sylvanian" class="hidden"><h2>🐰 シルバニアクローゼット</h2><div class="card">うちの子たちのお洋服を整理するおへやだよ。</div></section>
+
+  <section id="guide" class="hidden"><h2>🌷 はじめての編み物ガイド</h2><div class="card">基本の編み方を、まるちゃんと一緒に練習しよう。</div></section>
+
+  <section id="consult" class="hidden"><h2>🐻 まるちゃんに相談</h2><div class="card">作りたいものや困っていることを一緒に考えようね。</div></section>
+
+</main>
+
+<nav>
+
+  <button class="active" onclick="show('home',this)">🏠<br>ホーム</button>
+
+  <button onclick="show('works',this)">📔<br>作品</button>
+
+  <button onclick="show('recipes',this)">📖<br>レシピ</button>
+
+  <button onclick="show('yarn',this)">🧶<br>毛糸</button>
+
+  <button onclick="show('consult',this)">🐻<br>相談</button>
+
+</nav>
+
+<script>
+
+const sections=['home','works','recipes','yarn','counter','atelier','sylvanian','guide','consult'];
+
+function show(id,btn){
+
+ sections.forEach(s=>document.getElementById(s).classList.toggle('hidden',s!==id));
+
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+
+ if(btn)btn.classList.add('active');
+
+ else document.querySelectorAll('nav button').forEach(b=>{
+
+   if(b.getAttribute('onclick').includes("'"+id+"'"))b.classList.add('active');
+
+ });
+
+}
+
+let works=JSON.parse(localStorage.getItem('maruWorks')||'[]');
+
+function renderWorks(){
+
+ document.getElementById('workList').innerHTML=works.map((w,i)=>
+
+ `<div class="card"><strong>${escapeHTML(w.name)}</strong><p>${escapeHTML(w.memo)}</p><button onclick="deleteWork(${i})" style="background:#DDBBB5">削除</button></div>`
+
+ ).join('')||'<p class="small">まだ作品は登録されていないよ。</p>';
+
+}
+
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+function addWork(){
+
+ const name=document.getElementById('workName').value.trim();
+
+ if(!name){alert('作品の名前を入力してね');return}
+
+ works.unshift({name,memo:document.getElementById('workMemo').value});
+
+ localStorage.setItem('maruWorks',JSON.stringify(works));
+
+ document.getElementById('workName').value='';
+
+ document.getElementById('workMemo').value='';
+
+ renderWorks();alert('作品を保存したよ！🧸');
+
+}
+
+function deleteWork(i){
+
+ if(confirm('この作品を削除する？')){
+
+ works.splice(i,1);localStorage.setItem('maruWorks',JSON.stringify(works));renderWorks();
+
+ }
+
+}
+
+let count=Number(localStorage.getItem('maruCount')||0);
+
+function updateCount(){document.getElementById('count').textContent=count;localStorage.setItem('maruCount',count);}
+
+function changeCount(n){count=Math.max(0,count+n);updateCount();}
+
+function resetCount(){if(confirm('段数を0に戻す？')){count=0;updateCount();}}
+
+renderWorks();updateCount();
+
+</script>
+
+</body>
+
+</html>
