@@ -230,25 +230,55 @@ button {
 
   </section>
 
-  <section id="works" class="hidden">
+  
+<section id="works" class="hidden">
 
-    <h2>📔 作品ノート</h2>
+  <h2>📔 作品ノート</h2>
 
-    <div class="card">
+  <div class="card">
+    <strong>🌷 新しい作品を記録する</strong>
 
-      <strong>新しい作品を記録する</strong>
+    <p class="small">お気に入りの作品を記録していこうね。</p>
 
-      <input id="workName" placeholder="作品の名前">
+    <label>作品の名前</label>
+    <input id="workName" placeholder="例：くまさんのあみぐるみ">
 
-      <textarea id="workMemo" placeholder="材料や進み具合などのメモ"></textarea>
+    <label>作品の写真</label>
+    <input id="workPhoto" type="file" accept="image/*" onchange="previewWorkPhoto()">
 
-      <button onclick="addWork()">作品を保存する</button>
+    <img id="workPhotoPreview" class="hidden"
+      style="width:100%;max-height:220px;object-fit:contain;border-radius:14px;margin:10px 0">
 
-    </div>
+    <label>使用した毛糸・材料</label>
+    <textarea id="workMaterials" placeholder="例：コットン毛糸、黒いボタン"></textarea>
 
-    <div id="workList"></div>
+    <label>かぎ針の号数</label>
+    <input id="workHook" placeholder="例：5/0号">
 
-  </section>
+    <label>現在の段数</label>
+    <input id="workProgress" type="number" min="0" placeholder="例：12">
+
+    <label>完成までの目標段数</label>
+    <input id="workTotalRows" type="number" min="0" placeholder="例：30">
+
+    <label>制作メモ</label>
+    <textarea id="workMemo" placeholder="気づいたことや次に編むところなど"></textarea>
+
+    <button onclick="addWork()">作品を保存する 🧸</button>
+  </div>
+
+  <h3>これまでの作品</h3>
+  <div id="workList"></div>
+
+</section>
+
+      
+
+    
+
+    
+
+  
 
   <section id="recipes" class="hidden">
 
@@ -310,79 +340,180 @@ button {
 
 </nav>
 
+
 <script>
+const sections = [
+  'home','works','recipes','yarn','counter',
+  'atelier','sylvanian','guide','consult'
+];
 
-const sections=['home','works','recipes','yarn','counter','atelier','sylvanian','guide','consult'];
+function show(id, btn) {
+  sections.forEach(s => {
+    document.getElementById(s).classList.toggle('hidden', s !== id);
+  });
 
-function show(id,btn){
+  document.querySelectorAll('nav button').forEach(b => {
+    b.classList.remove('active');
+  });
 
- sections.forEach(s=>document.getElementById(s).classList.toggle('hidden',s!==id));
-
- document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
-
- if(btn)btn.classList.add('active');
-
- else document.querySelectorAll('nav button').forEach(b=>{
-
-   if(b.getAttribute('onclick').includes("'"+id+"'"))b.classList.add('active');
-
- });
-
+  if (btn) {
+    btn.classList.add('active');
+  } else {
+    document.querySelectorAll('nav button').forEach(b => {
+      if (b.getAttribute('onclick')?.includes("'" + id + "'")) {
+        b.classList.add('active');
+      }
+    });
+  }
 }
 
-let works=JSON.parse(localStorage.getItem('maruWorks')||'[]');
+// 段数カウンター
+let count = Number(localStorage.getItem('maruCount') || 0);
 
-function renderWorks(){
-
- document.getElementById('workList').innerHTML=works.map((w,i)=>
-
- `<div class="card"><strong>${escapeHTML(w.name)}</strong><p>${escapeHTML(w.memo)}</p><button onclick="deleteWork(${i})" style="background:#DDBBB5">削除</button></div>`
-
- ).join('')||'<p class="small">まだ作品は登録されていないよ。</p>';
-
+function updateCount() {
+  document.getElementById('count').textContent = count;
+  localStorage.setItem('maruCount', count);
 }
 
-function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-
-function addWork(){
-
- const name=document.getElementById('workName').value.trim();
-
- if(!name){alert('作品の名前を入力してね');return}
-
- works.unshift({name,memo:document.getElementById('workMemo').value});
-
- localStorage.setItem('maruWorks',JSON.stringify(works));
-
- document.getElementById('workName').value='';
-
- document.getElementById('workMemo').value='';
-
- renderWorks();alert('作品を保存したよ！🧸');
-
+function changeCount(n) {
+  count = Math.max(0, count + n);
+  updateCount();
 }
 
-function deleteWork(i){
-
- if(confirm('この作品を削除する？')){
-
- works.splice(i,1);localStorage.setItem('maruWorks',JSON.stringify(works));renderWorks();
-
- }
-
+function resetCount() {
+  if (confirm('段数を0に戻す？')) {
+    count = 0;
+    updateCount();
+  }
 }
 
-let count=Number(localStorage.getItem('maruCount')||0);
+// 作品ノート
+let works = JSON.parse(localStorage.getItem('maruWorks') || '[]');
+let selectedPhoto = '';
 
-function updateCount(){document.getElementById('count').textContent=count;localStorage.setItem('maruCount',count);}
+function previewWorkPhoto() {
+  const file = document.getElementById('workPhoto').files[0];
+  if (!file) return;
 
-function changeCount(n){count=Math.max(0,count+n);updateCount();}
+  const reader = new FileReader();
 
-function resetCount(){if(confirm('段数を0に戻す？')){count=0;updateCount();}}
+  reader.onload = function(e) {
+    selectedPhoto = e.target.result;
+    const preview = document.getElementById('workPhotoPreview');
+    preview.src = selectedPhoto;
+    preview.classList.remove('hidden');
+  };
 
-renderWorks();updateCount();
+  reader.readAsDataURL(file);
+}
 
+function addWork() {
+  const name = document.getElementById('workName').value.trim();
+
+  if (!name) {
+    alert('作品の名前を入力してね🌷');
+    return;
+  }
+
+  const work = {
+    name: name,
+    photo: selectedPhoto,
+    materials: document.getElementById('workMaterials').value,
+    hook: document.getElementById('workHook').value,
+    progress: document.getElementById('workProgress').value,
+    totalRows: document.getElementById('workTotalRows').value,
+    memo: document.getElementById('workMemo').value
+  };
+
+  works.push(work);
+  saveWorks();
+
+  document.getElementById('workName').value = '';
+  document.getElementById('workPhoto').value = '';
+  document.getElementById('workMaterials').value = '';
+  document.getElementById('workHook').value = '';
+  document.getElementById('workProgress').value = '';
+  document.getElementById('workTotalRows').value = '';
+  document.getElementById('workMemo').value = '';
+  document.getElementById('workPhotoPreview').src = '';
+  document.getElementById('workPhotoPreview').classList.add('hidden');
+
+  selectedPhoto = '';
+
+  alert('作品を保存したよ！🧸');
+}
+
+function saveWorks() {
+  try {
+    localStorage.setItem('maruWorks', JSON.stringify(works));
+    renderWorks();
+  } catch (e) {
+    alert('保存容量がいっぱいかもしれないよ。写真のサイズを小さくしてみてね。');
+  }
+}
+
+function renderWorks() {
+  const list = document.getElementById('workList');
+  if (!list) return;
+
+  list.innerHTML = '';
+
+  if (works.length === 0) {
+    list.innerHTML = '<div class="card small">まだ作品はないよ。最初の作品を記録してみよう🌷</div>';
+    return;
+  }
+
+  works.forEach((work, i) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+
+    const title = document.createElement('h3');
+    title.textContent = '🧶 ' + work.name;
+    card.appendChild(title);
+
+    if (work.photo) {
+      const img = document.createElement('img');
+      img.src = work.photo;
+      img.style.cssText = 'width:100%;max-height:220px;object-fit:contain;border-radius:14px';
+      card.appendChild(img);
+    }
+
+    const details = [
+      ['材料', work.materials],
+      ['かぎ針', work.hook],
+      ['現在の段数', work.progress],
+      ['目標段数', work.totalRows],
+      ['制作メモ', work.memo]
+    ];
+
+    details.forEach(([label, value]) => {
+      if (value) {
+        const p = document.createElement('p');
+        p.textContent = label + '：' + value;
+        card.appendChild(p);
+      }
+    });
+
+    const del = document.createElement('button');
+    del.textContent = 'この作品を削除';
+    del.style.background = '#DDBBB5';
+    del.onclick = function() {
+      if (confirm('この作品を削除する？')) {
+        works.splice(i, 1);
+        saveWorks();
+      }
+    };
+
+    card.appendChild(del);
+    list.appendChild(card);
+  });
+}
+
+// 起動時の表示
+renderWorks();
+updateCount();
 </script>
+
 
 </body>
 
