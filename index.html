@@ -69,7 +69,103 @@ nav button.active{color:#B17C75}
 .hidden{display:none}
 
 .small{font-size:13px;color:#9A8876}
+/* まるクロッシェ・ナチュラルデザイン */
 
+body {
+  background:
+    radial-gradient(ellipse at 5% 8%, #eadfcf55 0, transparent 25%),
+    #F4EBDD;
+}
+
+header {
+  padding: 30px 20px 20px;
+}
+
+header .small:first-child {
+  color: #A5AD91;
+  letter-spacing: 2px;
+}
+
+h1 {
+  color: #8C745D;
+  font-size: 27px;
+  letter-spacing: 1px;
+}
+
+h2, h3 {
+  color: #8C745D;
+}
+
+.mascot {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(145deg, #F0E5D4, #E8DDCB);
+  border: 1px solid #E4D6C3;
+  box-shadow: 0 4px 14px #8c745d12;
+}
+
+.mascot::before {
+  content: "✿";
+  position: absolute;
+  top: 12px;
+  left: 16px;
+  color: #DDBBB5;
+  font-size: 25px;
+  opacity: .8;
+}
+
+.mascot::after {
+  content: "❀";
+  position: absolute;
+  right: 17px;
+  bottom: 12px;
+  color: #A5AD91;
+  font-size: 27px;
+  opacity: .8;
+}
+
+.bear {
+  font-size: 62px;
+  margin: 4px 0;
+}
+
+.card {
+  border: 1px solid #EFE5D8;
+  box-shadow: 0 4px 14px #8c745d10;
+}
+
+.grid {
+  gap: 12px;
+}
+
+.tile {
+  position: relative;
+  background: #FFFBF5;
+  border: 1px solid #EFE5D8;
+  box-shadow: 0 3px 10px #8c745d0c;
+  transition: transform .15s ease;
+}
+
+.tile:active {
+  transform: scale(.97);
+}
+
+.tile span {
+  color: #A5AD91;
+  font-size: 27px;
+}
+
+nav {
+  border-top: 1px solid #EFE5D8;
+}
+
+nav button.active {
+  color: #B17C75;
+}
+
+button {
+  box-shadow: 0 2px 5px #8c745d12;
+}
 </style>
 
 </head>
