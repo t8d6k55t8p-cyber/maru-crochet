@@ -288,13 +288,64 @@ button {
 
   </section>
 
-  <section id="yarn" class="hidden">
+  
+<section id="yarn" class="hidden">
 
-    <h2>🧶 毛糸のおへや</h2>
+  <h2>🧶 毛糸のおへや</h2>
 
-    <div class="card">毛糸や布、ボタンなどの材料を整理するおへやだよ。</div>
+  <div class="card">
+    <strong>🌷 わたしの毛糸コレクション</strong>
+    <p class="small">お気に入りの毛糸を色別に整理しようね。</p>
 
-  </section>
+    <label>毛糸の名前</label>
+    <input id="yarnName" placeholder="例：NEWエンジェルコットン">
+
+    <label>メーカー</label>
+    <input id="yarnMaker" placeholder="例：セリア・ダイソー">
+
+    <label>色</label>
+    <select id="yarnColor" style="width:100%;padding:13px;border:1px solid #e5d9c9;border-radius:12px;margin:7px 0;background:white;color:#6F5B49;font-size:16px">
+      <option value="ベージュ">ベージュ</option>
+      <option value="ブラウン">ブラウン</option>
+      <option value="ホワイト">ホワイト</option>
+      <option value="ピンク">ピンク</option>
+      <option value="イエロー">イエロー</option>
+      <option value="グリーン">グリーン</option>
+      <option value="ブルー">ブルー</option>
+      <option value="グレー">グレー</option>
+      <option value="ブラック">ブラック</option>
+      <option value="その他">その他</option>
+    </select>
+
+    <label>購入した玉数</label>
+    <input id="yarnTotal" type="number" min="0" placeholder="例：3">
+
+    <label>残っている玉数（目安）</label>
+    <input id="yarnBalls" type="number" min="0" step="0.1" placeholder="例：2">
+
+    <label>残量（g）</label>
+    <input id="yarnGrams" type="number" min="0" placeholder="例：45">
+
+    <label>残量の状態</label>
+    <select id="yarnLevel" style="width:100%;padding:13px;border:1px solid #e5d9c9;border-radius:12px;margin:7px 0;background:white;color:#6F5B49;font-size:16px">
+      <option value="たっぷり">🧶 たっぷり</option>
+      <option value="半分くらい">🌷 半分くらい</option>
+      <option value="少なめ">🪡 少なめ</option>
+      <option value="残りわずか">🤏 残りわずか</option>
+    </select>
+
+    <label>メモ</label>
+    <textarea id="yarnMemo" placeholder="購入したお店や使用予定など"></textarea>
+
+    <button id="yarnSaveButton" onclick="addYarn()">毛糸を登録する 🧶</button>
+    <button id="yarnCancelButton" class="hidden" onclick="cancelYarnEdit()" style="background:#DDBBB5;margin-top:8px">編集をキャンセル</button>
+  </div>
+
+  <h3>🧺 登録した毛糸</h3>
+  <div id="yarnList"></div>
+
+</section>
+
 
   <section id="counter" class="hidden">
 
@@ -512,6 +563,176 @@ function renderWorks() {
 // 起動時の表示
 renderWorks();
 updateCount();
+
+// 毛糸のおへや
+let yarns = JSON.parse(localStorage.getItem('maruYarns') || '[]');
+let editingYarn = -1;
+
+function addYarn() {
+  const name = document.getElementById('yarnName').value.trim();
+
+  if (!name) {
+    alert('毛糸の名前を入力してね🌷');
+    return;
+  }
+
+  const total = Number(document.getElementById('yarnTotal').value || 0);
+  const balls = Number(document.getElementById('yarnBalls').value || 0);
+  const grams = Number(document.getElementById('yarnGrams').value || 0);
+
+  if (total < 0 || balls < 0 || grams < 0 ||
+      !Number.isFinite(total) ||
+      !Number.isFinite(balls) ||
+      !Number.isFinite(grams)) {
+    alert('玉数と重さは0以上で入力してね🌷');
+    return;
+  }
+
+  const yarn = {
+    name: name,
+    maker: document.getElementById('yarnMaker').value,
+    color: document.getElementById('yarnColor').value,
+    total: total,
+    balls: balls,
+    grams: grams,
+    level: document.getElementById('yarnLevel').value,
+    memo: document.getElementById('yarnMemo').value
+  };
+
+  const oldYarns = [...yarns];
+
+  if (editingYarn >= 0) {
+    yarns[editingYarn] = yarn;
+  } else {
+    yarns.push(yarn);
+  }
+
+  try {
+    localStorage.setItem('maruYarns', JSON.stringify(yarns));
+  } catch (e) {
+    yarns = oldYarns;
+    alert('保存できなかったよ。保存容量を確認してね。');
+    return;
+  }
+
+  clearYarnForm();
+  renderYarns();
+  alert('毛糸を保存したよ！🧶');
+}
+
+function renderYarns() {
+  const list = document.getElementById('yarnList');
+  if (!list) return;
+
+  list.innerHTML = '';
+
+  if (yarns.length === 0) {
+    list.innerHTML =
+      '<div class="card small">まだ毛糸は登録されていないよ。お気に入りを登録してみよう🌷</div>';
+    return;
+  }
+
+  yarns.forEach((yarn, i) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+
+    const title = document.createElement('h3');
+    title.textContent = '🧶 ' + yarn.name;
+    card.appendChild(title);
+
+    const details = [
+      ['メーカー', yarn.maker],
+      ['色', yarn.color],
+      ['購入した玉数', yarn.total + '玉'],
+      ['残り玉数', yarn.balls + '玉'],
+      ['残量', yarn.grams + 'g'],
+      ['残量の状態', yarn.level],
+      ['メモ', yarn.memo]
+    ];
+
+    details.forEach(([label, value]) => {
+      if (value !== '' && value !== undefined) {
+        const p = document.createElement('p');
+        p.textContent = label + '：' + value;
+        card.appendChild(p);
+      }
+    });
+
+    const edit = document.createElement('button');
+    edit.textContent = '編集する';
+    edit.style.marginRight = '8px';
+    edit.onclick = () => editYarn(i);
+    card.appendChild(edit);
+
+    const del = document.createElement('button');
+    del.textContent = '削除する';
+    del.style.background = '#DDBBB5';
+    del.onclick = () => deleteYarn(i);
+    card.appendChild(del);
+
+    list.appendChild(card);
+  });
+}
+
+function editYarn(i) {
+  const yarn = yarns[i];
+  editingYarn = i;
+
+  document.getElementById('yarnName').value = yarn.name;
+  document.getElementById('yarnMaker').value = yarn.maker || '';
+  document.getElementById('yarnColor').value = yarn.color;
+  document.getElementById('yarnTotal').value = yarn.total;
+  document.getElementById('yarnBalls').value = yarn.balls;
+  document.getElementById('yarnGrams').value = yarn.grams;
+  document.getElementById('yarnLevel').value = yarn.level;
+  document.getElementById('yarnMemo').value = yarn.memo || '';
+
+  document.getElementById('yarnSaveButton').textContent = '変更を保存する 🧶';
+  document.getElementById('yarnCancelButton').classList.remove('hidden');
+
+  document.getElementById('yarnName').scrollIntoView({
+    behavior: 'smooth',
+    block: 'center'
+  });
+}
+
+function deleteYarn(i) {
+  if (confirm('この毛糸を削除する？')) {
+    const oldYarns = [...yarns];
+    yarns.splice(i, 1);
+
+    try {
+      localStorage.setItem('maruYarns', JSON.stringify(yarns));
+      renderYarns();
+    } catch (e) {
+      yarns = oldYarns;
+      alert('削除を保存できなかったよ。');
+    }
+  }
+}
+
+function clearYarnForm() {
+  editingYarn = -1;
+
+  document.getElementById('yarnName').value = '';
+  document.getElementById('yarnMaker').value = '';
+  document.getElementById('yarnColor').selectedIndex = 0;
+  document.getElementById('yarnTotal').value = '';
+  document.getElementById('yarnBalls').value = '';
+  document.getElementById('yarnGrams').value = '';
+  document.getElementById('yarnLevel').selectedIndex = 0;
+  document.getElementById('yarnMemo').value = '';
+
+  document.getElementById('yarnSaveButton').textContent = '毛糸を登録する 🧶';
+  document.getElementById('yarnCancelButton').classList.add('hidden');
+}
+
+function cancelYarnEdit() {
+  clearYarnForm();
+}
+
+renderYarns();
+
 </script>
 
 
